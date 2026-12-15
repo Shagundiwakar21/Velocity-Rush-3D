@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#060a12">
+    <title>Velocity Rush 3D | Highway Racing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+    <script type="module" src="game.js"></script>
+</head>
+
+<body>
+    <main id="gameContainer">
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="speed-lines" id="speedLines" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <a class="brand" href="#" aria-label="Velocity Rush 3D">
+                <span class="brand-icon" aria-hidden="true">V</span>
+                <span><strong>VELOCITY <em>RUSH</em></strong><small>3D HIGHWAY RACING</small></span>
+            </a>
+            <div class="top-status"><span class="status-dot"></span><span id="gameStatus">GARAGE</span></div>
+            <div class="top-buttons">
+                <button class="hud-button" id="soundToggle" type="button" aria-pressed="true" title="Toggle sound">SOUND ON</button>
+                <button class="hud-button" id="pauseBtn" type="button" disabled>Ⅱ <span>PAUSE</span></button>
+                <button class="hud-button" id="restartBtn" type="button" disabled>↻ <span>RESTART</span></button>
+            </div>
+        </header>
+
+        <section class="hud" id="gameHud" aria-label="Race dashboard" hidden>
+            <article class="hud-card speed-card">
+                <p class="hud-label">SPEED <span>KM/H</span></p>
+                <div class="speed-reading"><span id="speed">0</span><small>KM/H</small></div>
+                <div class="meter"><div id="speedBar" class="meter-fill speed-fill"></div></div>
+                <div class="meter-labels"><span>0</span><span>320</span></div>
+            </article>
+            <article class="hud-card compact-card">
+                <p class="hud-label">DISTANCE</p>
+                <strong class="hud-number"><span id="distance">0.00</span><small> KM</small></strong>
+            </article>
+            <article class="hud-card compact-card">
+                <p class="hud-label">SCORE</p>
+                <strong class="hud-number" id="score">0</strong>
+            </article>
+            <article class="hud-card compact-card reward-card">
+                <p class="hud-label">CREDITS</p>
+                <strong class="hud-number"><span id="coins">0</span><small> ✦</small></strong>
+            </article>
+            <article class="hud-card compact-card level-card">
+                <p class="hud-label">RACE LEVEL</p>
+                <strong class="hud-number"><span id="level">01</span><small> / 10</small></strong>
+            </article>
+        </section>
+
+        <aside class="right-dashboard" id="rightDashboard" hidden>
+            <div class="status-card">
+                <div class="status-row"><span>VEHICLE INTEGRITY</span><strong id="healthPercent">100%</strong></div>
+                <div class="meter"><div id="healthBar" class="meter-fill health-fill"></div></div>
+            </div>
+            <div class="status-card nitro-card">
+                <div class="status-row"><span>⚡ NITRO SYSTEM</span><strong id="nitroPercent">100%</strong></div>
+                <div class="meter"><div id="nitroBar" class="meter-fill nitro-fill"></div></div>
+                <small>HOLD SHIFT / NITRO</small>
+            </div>
+        </aside>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <section class="screen" id="mainMenu" aria-labelledby="mainTitle">
+            <div class="screen-card menu-card">
+                <div class="menu-copy">
+                    <p class="eyebrow"><span></span> THE ROAD IS YOURS</p>
+                    <h1 id="mainTitle">VELOCITY<br><em>RUSH</em><sup>3D</sup></h1>
+                    <p class="menu-description">Own the open highway. Thread through traffic. Leave your limits behind.</p>
+                    <div class="car-picker">
+                        <button class="picker-arrow" id="previousCarBtn" type="button" aria-label="Previous car">‹</button>
+                        <div class="selected-car">
+                            <span class="car-swatch" id="carSwatch"></span>
+                            <span><small>SELECT YOUR MACHINE</small><strong id="selectedCarName">Vortex GT</strong></span>
+                        </div>
+                        <button class="picker-arrow" id="nextCarBtn" type="button" aria-label="Next car">›</button>
+                    </div>
+                    <div class="menu-actions">
+                        <button class="button button-primary" id="playBtn" type="button">START YOUR ENGINE <span>→</span></button>
+                        <button class="button button-quiet" id="settingsBtn" type="button">SETTINGS &amp; CONTROLS <span>⌘</span></button>
+                    </div>
+                    <p class="menu-footnote">WASD / ARROWS TO DRIVE <i>·</i> SHIFT FOR NITRO <i>·</i> P TO PAUSE</p>
+                </div>
+                <div class="menu-art" aria-hidden="true">
+                    <div class="art-orbit orbit-one"></div>
+                    <div class="art-orbit orbit-two"></div>
+                    <div class="art-glow"></div>
+                    <div class="art-label">DESIGNED FOR<br><b>THE FAST LANE</b></div>
+                    <div class="art-number" id="art-number">01<span>—</span>04</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="screen hidden" id="settingsScreen" aria-labelledby="settingsTitle">
+            <div class="screen-card settings-card">
+                <p class="eyebrow"><span></span> DRIVER CONFIGURATION</p>
+                <h2 id="settingsTitle">SETTINGS <em>&amp; CONTROLS</em></h2>
+                <div class="settings-sound">
+                    <div><strong>GAME AUDIO</strong><small>Engine, nitro and interface sounds</small></div>
+                    <button class="sound-switch" id="settingsSoundToggle" type="button" aria-pressed="true"><span></span><b>ON</b></button>
+                </div>
+                <div class="control-grid">
+                    <div><kbd>W</kbd><kbd>↑</kbd><span>Accelerate</span></div>
+                    <div><kbd>S</kbd><kbd>↓</kbd><span>Reverse</span></div>
+                    <div><kbd>A</kbd><kbd>←</kbd><span>Steer left</span></div>
+                    <div><kbd>D</kbd><kbd>→</kbd><span>Steer right</span></div>
+                    <div><kbd>SPACE</kbd><span>Brake</span></div>
+                    <div><kbd>SHIFT</kbd><span>Nitro boost</span></div>
+                    <div><kbd>P</kbd><span>Pause / resume</span></div>
+                    <div><kbd>R</kbd><span>Restart race</span></div>
+                </div>
+                <p class="touch-hint">On mobile, use the on-screen controls. Sound starts only after you begin playing.</p>
+                <button class="button button-quiet" id="settingsBackBtn" type="button">← BACK TO GARAGE</button>
+            </div>
+        </section>
+
+        <section class="screen hidden" id="pauseScreen" aria-labelledby="pauseTitle">
+            <div class="screen-card result-card">
+                <p class="eyebrow"><span></span> TAKE A BREATHER</p>
+                <h2 id="pauseTitle">RACE <em>PAUSED</em></h2>
+                <p class="screen-description">Your car is standing by. Pick up where you left off.</p>
+                <button class="button button-primary" id="resumeBtn" type="button">RESUME RACE <span>→</span></button>
+                <button class="button button-quiet" id="pauseRestartBtn" type="button">RESTART RACE</button>
+                <button class="button button-quiet" id="pauseMenuBtn" type="button">RETURN TO GARAGE</button>
+            </div>
+        </section>
+
+        <section class="screen hidden" id="gameOverScreen" aria-labelledby="gameOverTitle">
+            <div class="screen-card result-card gameover-card">
+                <p class="eyebrow"><span></span> THAT'S THE CHECKERED FLAG</p>
+                <h2 id="gameOverTitle">RACE <em>OVER</em></h2>
+                <p class="screen-description" id="gameOverMessage">Your run is complete.</p>
+                <div class="results-grid">
+                    <div><small>FINAL SCORE</small><strong id="finalScore">0</strong></div>
+                    <div><small>DISTANCE</small><strong><span id="finalDistance">0.00</span><i>KM</i></strong></div>
+                    <div><small>TOP SPEED</small><strong><span id="maxSpeedResult">0</span><i>KM/H</i></strong></div>
+                    <div><small>CREDITS EARNED</small><strong id="finalCoins">0</strong></div>
+                </div>
+                <button class="button button-primary" id="gameOverRestartBtn" type="button">RACE AGAIN <span>↻</span></button>
+                <button class="button button-quiet" id="gameOverMenuBtn" type="button">MAIN MENU</button>
+            </div>
+        </section>
+
+        <div class="touch-controls hidden" id="touchControls" aria-label="Touch driving controls">
+            <div class="touch-steering">
+                <button type="button" data-control="left" aria-label="Steer left">◀</button>
+                <button type="button" data-control="right" aria-label="Steer right">▶</button>
+            </div>
+            <div class="touch-driving">
+                <button type="button" data-control="brake" aria-label="Brake">BRAKE</button>
+                <button type="button" data-control="nitro" aria-label="Nitro boost">⚡ N₂O</button>
+                <button type="button" data-control="accelerate" aria-label="Accelerate">▲</button>
+            </div>
+        </div>
+
+        <footer class="race-footer" id="raceFooter" hidden>
+            <span>POSITION <b>01</b></span><span class="footer-divider"></span><span id="footerCarName">VORTEX GT</span>
+            <span class="footer-spacer"></span><span>ESC / P <b>PAUSE</b></span>
+        </footer>
+    </main>
+</body>
+
+</html>
